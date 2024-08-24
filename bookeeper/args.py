@@ -1,55 +1,68 @@
 import argparse
 
-_parser = argparse.ArgumentParser(
-  prog="bookeeper",
-  description="CLI app for bookkeeping",
-  epilog="developed by falsycat <me@falsy.cat>",
-)
+def create():
+  p = argparse.ArgumentParser(
+    prog="bookeeper",
+    description="CLI app for bookkeeping",
+    epilog="developed by falsycat <me@falsy.cat>",
+  )
 
-_parser.add_argument(
-  "dbpath",
-  help="path to sqlite database file",
-  nargs="?",
-  default=":memory:",
-)
+  p.add_argument(
+    "dbpath",
+    help="path to sqlite database file",
+    nargs="?",
+    default=":memory:",
+  )
 
-_parser.add_argument(
-  "-p", "--permanentize",
-  help="apply changes",
-  action="store_true",
-  dest="permanentize",
-)
+  p.add_argument(
+    "-p", "--permanentize",
+    help="apply changes",
+    nargs=1,
+    action=_PermanentizeAction,
+    dest="actions",
+  )
+  p.add_argument(
+    "-r", "--read",
+    help="reads all records from the file",
+    nargs=1,
+    action=_ReadRecordsAction,
+    dest="actions",
+  )
+  p.add_argument(
+    "-o", "--output",
+    help="changes output file for latter actions",
+    nargs=1,
+    action=_ChangeOutputAction,
+    dest="actions",
+  )
+  p.add_argument(
+    "--sql",
+    help="executes SQL command",
+    nargs=1,
+    action=_SqlAction,
+    dest="actions",
+  )
+  return p
 
-_parser.add_argument(
-  "-bs", "--balancesheet",
-  help="emit balancesheet",
-  action="store",
-  dest="balancesheet",
-)
-_parser.add_argument(
-  "-bt", "--balance-transition",
-  help="emit daily transition of balance",
-  action="store",
-  dest="balancetransition",
-)
-_parser.add_argument(
-  "-pl", "--pl-statement",
-  help="emit P/L statement (filepath, begin, end)",
-  action="store",
-  nargs="+",
-  dest="plstatement",
-)
-_parser.add_argument(
-  "-plt", "--pl-transition",
-  help="emit transition of P/L",
-  action="store",
-  nargs="+",
-  dest="pltransition",
-)
+class _PermanentizeAction(argparse.Action):
+  def __call__(self, parser, ns, values, option_string=None):
+    _push_action(ns, lambda x: x.permanentize())
 
-def print_help():
-  _parser.print_help()
+class _ReadRecordsAction(argparse.Action):
+  def __call__(self, parser, ns, values, option_string=None):
+    _push_action(ns, lambda x: x.read_records(values[0]))
 
-def parse(args):
-  ret = _parser.parse_args(args)
-  return ret
+class _ChangeOutputAction(argparse.Action):
+  def __call__(self, parser, ns, values, option_string=None):
+    _push_action(ns, lambda x: x.change_output(values[0]))
+
+class _SqlAction(argparse.Action):
+  def __call__(self, parser, ns, values, option_string=None):
+    _push_action(ns, lambda x: x.sql(values[0]))
+
+def _push_action(ns, act):
+  actions = getattr(ns, "actions", None)
+  if actions is None:
+    actions = []
+    setattr(ns, "actions", actions)
+  actions.append(act)
