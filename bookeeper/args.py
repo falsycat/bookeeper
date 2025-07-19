@@ -42,6 +42,13 @@ def create():
     action=_SqlAction,
     dest="actions",
   )
+  p.add_argument(
+    "--text",
+    help="outputs any text",
+    nargs=1,
+    action=_TextAction,
+    dest="actions",
+  )
   return p
 
 class _PermanentizeAction(argparse.Action):
@@ -59,6 +66,10 @@ class _ChangeOutputAction(argparse.Action):
 class _SqlAction(argparse.Action):
   def __call__(self, parser, ns, values, option_string=None):
     _push_action(ns, lambda x: x.sql(values[0]))
+
+class _TextAction(argparse.Action):
+  def __call__(self, parser, ns, values, option_string=None):
+    _push_action(ns, lambda x: x.text(values[0]))
 
 def _push_action(ns, act):
   actions = getattr(ns, "actions", None)

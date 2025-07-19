@@ -40,6 +40,9 @@ class Context:
       self.ostream.close()
     self.ostream = sys.stdout
 
+  def text(self, v):
+    print(v, file=self.ostream)
+
   def sql(self, cmd: str):
     self.dbcur.execute(cmd)
     for row in self.dbcur:
