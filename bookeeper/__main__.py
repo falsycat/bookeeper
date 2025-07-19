@@ -26,7 +26,7 @@ try:
   try:  # initializing DB
     dbconn = sqlite3.connect(params.dbpath)
     dbcur  = dbconn.cursor()
-    db.try_init(dbcur)
+    db.try_init(dbconn, dbcur)
   except Exception as e:
     raise Exception("failure while initializing DB", e)
 

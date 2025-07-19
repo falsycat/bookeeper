@@ -1,6 +1,15 @@
 import sqlite3
 
-def try_init(cur):
+def _split(v, num):
+  if v is None:
+    return None
+  terms = v.split("/")
+  if num >= len(terms):
+    return None
+  return terms[num]
+
+def try_init(conn, cur):
+  conn.create_function("split", 2, _split)
   cur.execute("""
     CREATE TABLE IF NOT EXISTS entry (
       id   INTEGER    PRIMARY KEY AUTOINCREMENT,
